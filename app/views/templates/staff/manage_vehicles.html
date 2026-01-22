@@ -1,0 +1,398 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Vehicles - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🚗 Vehicle Management</h1>
+    <a href="{{ url_for('staff.add_vehicle') }}" class="btn btn-primary">+ Add New Vehicle</a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-cards">
+    <div class="stat-card">
+        <div class="stat-icon">🚗</div>
+        <div class="stat-content">
+            <h3>{{ cars|length }}</h3>
+            <p>Cars</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🏍️</div>
+        <div class="stat-content">
+            <h3>{{ motorbikes|length }}</h3>
+            <p>Motorbikes</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🚚</div>
+        <div class="stat-content">
+            <h3>{{ trucks|length }}</h3>
+            <p>Trucks</p>
+        </div>
+    </div>
+</div>
+
+<!-- Cars Section -->
+<section class="vehicle-section">
+    <h2>🚗 Cars</h2>
+    {% if cars %}
+    <div class="vehicle-grid">
+        {% for vehicle in cars %}
+        <div class="vehicle-card">
+            <div class="vehicle-image">
+                <img src="{{ url_for('static', filename='images/vehicles/' + vehicle.get_vehicle_id() + '.jpg') }}"
+                     alt="{{ vehicle.get_make() }} {{ vehicle.get_model() }}"
+                     onerror="this.src='{{ url_for('static', filename='images/vehicles/default.jpg') }}'">
+                {% if vehicle.is_currently_rented() %}
+                <span class="status-badge rented">Rented</span>
+                {% else %}
+                <span class="status-badge available">Available</span>
+                {% endif %}
+            </div>
+
+            <div class="vehicle-info">
+                <h3>{{ vehicle.get_make() }} {{ vehicle.get_model() }}</h3>
+                <p class="vehicle-id">ID: {{ vehicle.get_vehicle_id() }}</p>
+
+                <div class="vehicle-specs">
+                    <span>📅 {{ vehicle.get_year() }}</span>
+                    <span>🚪 {{ vehicle.get_num_doors() }} Doors</span>
+                    <span>⛽ {{ vehicle.get_fuel_type() }}</span>
+                </div>
+
+                <div class="vehicle-price">
+                    <span class="price-label">Daily Rate:</span>
+                    <span class="price-value">${{ "%.2f"|format(vehicle.get_daily_rate()) }}</span>
+                </div>
+
+                <div class="vehicle-actions">
+                    <a href="{{ url_for('staff.all_rentals', filter_by='vehicle', filter_id=vehicle.get_vehicle_id()) }}"
+                       class="btn btn-secondary btn-small">View Rentals</a>
+                    <form method="POST"
+                          action="{{ url_for('staff.remove_vehicle', vehicle_id=vehicle.get_vehicle_id()) }}"
+                          style="display: inline;"
+                          onsubmit="return confirm('Are you sure you want to remove this vehicle?');">
+                        <button type="submit" class="btn btn-danger btn-small"
+                                {% if vehicle.is_currently_rented() %}disabled title="Cannot remove rented vehicle"{% endif %}>
+                            Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-message">No cars found.</p>
+    {% endif %}
+</section>
+
+<!-- Motorbikes Section -->
+<section class="vehicle-section">
+    <h2>🏍️ Motorbikes</h2>
+    {% if motorbikes %}
+    <div class="vehicle-grid">
+        {% for vehicle in motorbikes %}
+        <div class="vehicle-card">
+            <div class="vehicle-image">
+                <img src="{{ url_for('static', filename='images/vehicles/' + vehicle.get_vehicle_id() + '.jpg') }}"
+                     alt="{{ vehicle.get_make() }} {{ vehicle.get_model() }}"
+                     onerror="this.src='{{ url_for('static', filename='images/vehicles/default.jpg') }}'">
+                {% if vehicle.is_currently_rented() %}
+                <span class="status-badge rented">Rented</span>
+                {% else %}
+                <span class="status-badge available">Available</span>
+                {% endif %}
+            </div>
+
+            <div class="vehicle-info">
+                <h3>{{ vehicle.get_make() }} {{ vehicle.get_model() }}</h3>
+                <p class="vehicle-id">ID: {{ vehicle.get_vehicle_id() }}</p>
+
+                <div class="vehicle-specs">
+                    <span>📅 {{ vehicle.get_year() }}</span>
+                    <span>🏍️ {{ vehicle.get_engine_size() }}cc</span>
+                    <span>📦 {{ vehicle.get_bike_type() }}</span>
+                </div>
+
+                <div class="vehicle-price">
+                    <span class="price-label">Daily Rate:</span>
+                    <span class="price-value">${{ "%.2f"|format(vehicle.get_daily_rate()) }}</span>
+                </div>
+
+                <div class="vehicle-actions">
+                    <a href="{{ url_for('staff.all_rentals', filter_by='vehicle', filter_id=vehicle.get_vehicle_id()) }}"
+                       class="btn btn-secondary btn-small">View Rentals</a>
+                    <form method="POST"
+                          action="{{ url_for('staff.remove_vehicle', vehicle_id=vehicle.get_vehicle_id()) }}"
+                          style="display: inline;"
+                          onsubmit="return confirm('Are you sure you want to remove this vehicle?');">
+                        <button type="submit" class="btn btn-danger btn-small"
+                                {% if vehicle.is_currently_rented() %}disabled title="Cannot remove rented vehicle"{% endif %}>
+                            Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-message">No motorbikes found.</p>
+    {% endif %}
+</section>
+
+<!-- Trucks Section -->
+<section class="vehicle-section">
+    <h2>🚚 Trucks</h2>
+    {% if trucks %}
+    <div class="vehicle-grid">
+        {% for vehicle in trucks %}
+        <div class="vehicle-card">
+            <div class="vehicle-image">
+                <img src="{{ url_for('static', filename='images/vehicles/' + vehicle.get_vehicle_id() + '.jpg') }}"
+                     alt="{{ vehicle.get_make() }} {{ vehicle.get_model() }}"
+                     onerror="this.src='{{ url_for('static', filename='images/vehicles/default.jpg') }}'">
+                {% if vehicle.is_currently_rented() %}
+                <span class="status-badge rented">Rented</span>
+                {% else %}
+                <span class="status-badge available">Available</span>
+                {% endif %}
+            </div>
+
+            <div class="vehicle-info">
+                <h3>{{ vehicle.get_make() }} {{ vehicle.get_model() }}</h3>
+                <p class="vehicle-id">ID: {{ vehicle.get_vehicle_id() }}</p>
+
+                <div class="vehicle-specs">
+                    <span>📅 {{ vehicle.get_year() }}</span>
+                    <span>📦 {{ vehicle.get_load_capacity() }}kg</span>
+                    <span>🚚 {{ vehicle.get_truck_type() }}</span>
+                </div>
+
+                <div class="vehicle-price">
+                    <span class="price-label">Daily Rate:</span>
+                    <span class="price-value">${{ "%.2f"|format(vehicle.get_daily_rate()) }}</span>
+                </div>
+
+                <div class="vehicle-actions">
+                    <a href="{{ url_for('staff.all_rentals', filter_by='vehicle', filter_id=vehicle.get_vehicle_id()) }}"
+                       class="btn btn-secondary btn-small">View Rentals</a>
+                    <form method="POST"
+                          action="{{ url_for('staff.remove_vehicle', vehicle_id=vehicle.get_vehicle_id()) }}"
+                          style="display: inline;"
+                          onsubmit="return confirm('Are you sure you want to remove this vehicle?');">
+                        <button type="submit" class="btn btn-danger btn-small"
+                                {% if vehicle.is_currently_rented() %}disabled title="Cannot remove rented vehicle"{% endif %}>
+                            Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-message">No trucks found.</p>
+    {% endif %}
+</section>
+
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+}
+
+.stat-content h3 {
+    margin: 0;
+    font-size: 2rem;
+    color: #2196f3;
+}
+
+.stat-content p {
+    margin: 0.5rem 0 0 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.vehicle-section {
+    margin-bottom: 3rem;
+}
+
+.vehicle-section h2 {
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+.vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.vehicle-card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+}
+
+.vehicle-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.vehicle-image {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    background: #f0f0f0;
+}
+
+.vehicle-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.status-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-badge.available {
+    background: #4caf50;
+    color: white;
+}
+
+.status-badge.rented {
+    background: #ff9800;
+    color: white;
+}
+
+.vehicle-info {
+    padding: 1.5rem;
+}
+
+.vehicle-info h3 {
+    margin: 0 0 0.3rem 0;
+    color: #333;
+}
+
+.vehicle-id {
+    color: #999;
+    font-size: 0.85rem;
+    margin: 0 0 1rem 0;
+}
+
+.vehicle-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.vehicle-specs span {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.vehicle-price {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.price-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.price-value {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #2196f3;
+}
+
+.vehicle-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-small {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+}
+
+.btn-danger {
+    background: #f44336;
+    color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #d32f2f;
+}
+
+.btn-danger:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.empty-message {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    text-align: center;
+    color: #666;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .vehicle-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

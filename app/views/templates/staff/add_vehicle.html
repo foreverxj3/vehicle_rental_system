@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Vehicle - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{{ url_for('staff.manage_vehicles') }}">← Back to Vehicle Management</a>
+</div>
+
+<div class="page-header">
+    <h1>➕ Add New Vehicle</h1>
+</div>
+
+<div class="form-container">
+    <form method="POST" action="{{ url_for('staff.add_vehicle') }}" id="addVehicleForm">
+        <!-- Vehicle Type Selection -->
+        <div class="form-section">
+            <h3>Vehicle Type</h3>
+            <div class="radio-group">
+                <label class="radio-card">
+                    <input type="radio" name="vehicle_type" value="car" checked>
+                    <div class="radio-content">
+                        <span class="radio-icon">🚗</span>
+                        <strong>Car</strong>
+                        <small>Sedan, SUV, etc.</small>
+                    </div>
+                </label>
+
+                <label class="radio-card">
+                    <input type="radio" name="vehicle_type" value="motorbike">
+                    <div class="radio-content">
+                        <span class="radio-icon">🏍️</span>
+                        <strong>Motorbike</strong>
+                        <small>Motorcycle, Scooter</small>
+                    </div>
+                </label>
+
+                <label class="radio-card">
+                    <input type="radio" name="vehicle_type" value="truck">
+                    <div class="radio-content">
+                        <span class="radio-icon">🚚</span>
+                        <strong>Truck</strong>
+                        <small>Pickup, Van, etc.</small>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- Common Fields -->
+        <div class="form-section">
+            <h3>Basic Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="vehicle_id">Vehicle ID: <span class="required">*</span></label>
+                    <input type="text" name="vehicle_id" id="vehicle_id" required
+                           placeholder="e.g., CAR001, BIKE001">
+                    <small>Must be unique</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="make">Make/Brand: <span class="required">*</span></label>
+                    <input type="text" name="make" id="make" required
+                           placeholder="e.g., Toyota, Honda">
+                </div>
+
+                <div class="form-group">
+                    <label for="model">Model: <span class="required">*</span></label>
+                    <input type="text" name="model" id="model" required
+                           placeholder="e.g., Corolla, Civic">
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Year: <span class="required">*</span></label>
+                    <input type="number" name="year" id="year" required
+                           min="1900" max="2025" placeholder="e.g., 2023">
+                </div>
+
+                <div class="form-group">
+                    <label for="daily_rate">Daily Rate ($): <span class="required">*</span></label>
+                    <input type="number" name="daily_rate" id="daily_rate" required
+                           min="0" step="0.01" placeholder="e.g., 50.00">
+                </div>
+            </div>
+        </div>
+
+        <!-- Car Specific Fields -->
+        <div class="form-section" id="carFields">
+            <h3>Car Details</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="num_doors">Number of Doors: <span class="required">*</span></label>
+                    <select name="num_doors" id="num_doors">
+                        <option value="2">2 Doors</option>
+                        <option value="4" selected>4 Doors</option>
+                        <option value="5">5 Doors</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fuel_type">Fuel Type: <span class="required">*</span></label>
+                    <select name="fuel_type" id="fuel_type">
+                        <option value="Petrol" selected>Petrol</option>
+                        <option value="Diesel">Diesel</option>
+                        <option value="Electric">Electric</option>
+                        <option value="Hybrid">Hybrid</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Motorbike Specific Fields -->
+        <div class="form-section" id="motorbikeFields" style="display: none;">
+            <h3>Motorbike Details</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="engine_size">Engine Size (cc): <span class="required">*</span></label>
+                    <input type="number" name="engine_size" id="engine_size"
+                           min="50" step="1" placeholder="e.g., 250" value="250">
+                </div>
+
+                <div class="form-group">
+                    <label for="bike_type">Bike Type: <span class="required">*</span></label>
+                    <select name="bike_type" id="bike_type">
+                        <option value="Standard" selected>Standard</option>
+                        <option value="Sport">Sport</option>
+                        <option value="Cruiser">Cruiser</option>
+                        <option value="Touring">Touring</option>
+                        <option value="Scooter">Scooter</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Truck Specific Fields -->
+        <div class="form-section" id="truckFields" style="display: none;">
+            <h3>Truck Details</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="load_capacity">Load Capacity (kg): <span class="required">*</span></label>
+                    <input type="number" name="load_capacity" id="load_capacity"
+                           min="100" step="100" placeholder="e.g., 1000" value="1000">
+                </div>
+
+                <div class="form-group">
+                    <label for="truck_type">Truck Type: <span class="required">*</span></label>
+                    <select name="truck_type" id="truck_type">
+                        <option value="Box Truck" selected>Box Truck</option>
+                        <option value="Pickup Truck">Pickup Truck</option>
+                        <option value="Flatbed">Flatbed</option>
+                        <option value="Cargo Van">Cargo Van</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Vehicle</button>
+            <a href="{{ url_for('staff.manage_vehicles') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.breadcrumb {
+    margin-bottom: 2rem;
+}
+
+.breadcrumb a {
+    color: #2196f3;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.form-container {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.form-section {
+    margin-bottom: 2.5rem;
+}
+
+.form-section h3 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    color: #333;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.radio-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.radio-card {
+    position: relative;
+    cursor: pointer;
+}
+
+.radio-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+}
+
+.radio-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.radio-card input[type="radio"]:checked + .radio-content {
+    border-color: #2196f3;
+    background: #e3f2fd;
+}
+
+.radio-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.radio-content strong {
+    margin-bottom: 0.3rem;
+    color: #333;
+}
+
+.radio-content small {
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.required {
+    color: #f44336;
+}
+
+.form-group input,
+.form-group select {
+    padding: 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #2196f3;
+}
+
+.form-group small {
+    margin-top: 0.3rem;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid #f0f0f0;
+}
+
+@media (max-width: 768px) {
+    .radio-group,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const vehicleTypeRadios = document.querySelectorAll('input[name="vehicle_type"]');
+    const carFields = document.getElementById('carFields');
+    const motorbikeFields = document.getElementById('motorbikeFields');
+    const truckFields = document.getElementById('truckFields');
+
+    // Input elements
+    const numDoorsInput = document.getElementById('num_doors');
+    const fuelTypeInput = document.getElementById('fuel_type');
+    const engineSizeInput = document.getElementById('engine_size');
+    const bikeTypeInput = document.getElementById('bike_type');
+    const loadCapacityInput = document.getElementById('load_capacity');
+    const truckTypeInput = document.getElementById('truck_type');
+
+    // Set current year as max for year input
+    const currentYear = new Date().getFullYear();
+    document.getElementById('year').max = currentYear;
+    document.getElementById('year').value = currentYear;
+
+    function toggleFields() {
+        const selectedType = document.querySelector('input[name="vehicle_type"]:checked').value;
+
+        // Hide all specific fields
+        carFields.style.display = 'none';
+        motorbikeFields.style.display = 'none';
+        truckFields.style.display = 'none';
+
+        // Reset required attributes
+        numDoorsInput.required = false;
+        fuelTypeInput.required = false;
+        engineSizeInput.required = false;
+        bikeTypeInput.required = false;
+        loadCapacityInput.required = false;
+        truckTypeInput.required = false;
+
+        // Show selected type fields
+        if (selectedType === 'car') {
+            carFields.style.display = 'block';
+            numDoorsInput.required = true;
+            fuelTypeInput.required = true;
+        } else if (selectedType === 'motorbike') {
+            motorbikeFields.style.display = 'block';
+            engineSizeInput.required = true;
+            bikeTypeInput.required = true;
+        } else if (selectedType === 'truck') {
+            truckFields.style.display = 'block';
+            loadCapacityInput.required = true;
+            truckTypeInput.required = true;
+        }
+    }
+
+    // Initialize
+    toggleFields();
+
+    // Add event listeners
+    vehicleTypeRadios.forEach(radio => {
+        radio.addEventListener('change', toggleFields);
+    });
+
+    // Form validation
+    document.getElementById('addVehicleForm').addEventListener('submit', function(e) {
+        const vehicleId = document.getElementById('vehicle_id').value.trim();
+        const dailyRate = parseFloat(document.getElementById('daily_rate').value);
+
+        if (!vehicleId) {
+            e.preventDefault();
+            alert('Please enter a Vehicle ID');
+            return false;
+        }
+
+        if (dailyRate <= 0) {
+            e.preventDefault();
+            alert('Daily rate must be greater than 0');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

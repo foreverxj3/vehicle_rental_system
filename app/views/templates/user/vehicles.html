@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Vehicles - Vehicle Rental System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🚗 Browse Vehicles</h1>
+    <p>Find your perfect ride</p>
+</div>
+
+<!-- Search and Filter Section -->
+<div class="filter-section">
+    <form method="GET" action="{{ url_for('user.vehicles') }}" class="filter-form">
+        <div class="filter-group">
+            <label for="type">Vehicle Type:</label>
+            <select name="type" id="type">
+                <option value="">All Types</option>
+                <option value="car" {% if filters.type == 'car' %}selected{% endif %}>Car</option>
+                <option value="motorbike" {% if filters.type == 'motorbike' %}selected{% endif %}>Motorbike</option>
+                <option value="truck" {% if filters.type == 'truck' %}selected{% endif %}>Truck</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="make">Brand/Make:</label>
+            <select name="make" id="make">
+                <option value="">All Brands</option>
+                {% for make in all_makes %}
+                <option value="{{ make }}" {% if filters.make == make %}selected{% endif %}>{{ make }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="min_price">Min Price:</label>
+            <input type="number" name="min_price" id="min_price"
+                   value="{{ filters.min_price or '' }}"
+                   placeholder="$0" step="0.01">
+        </div>
+
+        <div class="filter-group">
+            <label for="max_price">Max Price:</label>
+            <input type="number" name="max_price" id="max_price"
+                   value="{{ filters.max_price or '' }}"
+                   placeholder="$1000" step="0.01">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a href="{{ url_for('user.vehicles') }}" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- Results Count -->
+<div class="results-info">
+    <p>Found <strong>{{ vehicles|length }}</strong> vehicle(s)</p>
+</div>
+
+<!-- Vehicle Grid -->
+<div class="vehicle-grid">
+    {% if vehicles %}
+        {% for vehicle in vehicles %}
+        <div class="vehicle-card">
+            <div class="vehicle-image">
+                <img src="{{ url_for('static', filename='images/vehicles/' + vehicle.get_vehicle_id() + '.jpg') }}"
+                     alt="{{ vehicle.get_make() }} {{ vehicle.get_model() }}"
+                     onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/vehicles/default.jpg') }}'">
+                <span class="vehicle-type-badge">{{ vehicle.__class__.__name__ }}</span>
+                {% if vehicle.is_currently_rented() %}
+                <span class="status-badge rented">Currently Rented</span>
+                {% else %}
+                <span class="status-badge available">Available</span>
+                {% endif %}
+            </div>
+
+            <div class="vehicle-info">
+                <h3>{{ vehicle.get_make() }} {{ vehicle.get_model() }}</h3>
+                <p class="vehicle-year">{{ vehicle.get_year() }}</p>
+
+                <div class="vehicle-specs">
+                    {% if vehicle.__class__.__name__ == 'Car' %}
+                        <span>🚪 {{ vehicle.get_num_doors() }} Doors</span>
+                        <span>⛽ {{ vehicle.get_fuel_type() }}</span>
+                    {% elif vehicle.__class__.__name__ == 'Motorbike' %}
+                        <span>🏍️ {{ vehicle.get_engine_size() }}cc</span>
+                        <span>📦 {{ vehicle.get_bike_type() }}</span>
+                    {% elif vehicle.__class__.__name__ == 'Truck' %}
+                        <span>📦 {{ vehicle.get_load_capacity() }}kg</span>
+                        <span>🚚 {{ vehicle.get_truck_type() }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="vehicle-price">
+                    <span class="price-label">Daily Rate:</span>
+                    <span class="price-value">${{ "%.2f"|format(vehicle.get_daily_rate()) }}</span>
+                </div>
+
+                <div class="vehicle-actions">
+                    <a href="{{ url_for('user.vehicle_detail', vehicle_id=vehicle.get_vehicle_id()) }}"
+                       class="btn btn-primary">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-results">
+            <p>😔 No vehicles found matching your criteria.</p>
+            <a href="{{ url_for('user.vehicles') }}" class="btn btn-primary">View All Vehicles</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.filter-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-group label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.filter-group select,
+.filter-group input {
+    padding: 0.6rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+}
+
+.results-info {
+    margin-bottom: 1.5rem;
+    color: #666;
+}
+
+.vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.vehicle-card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.vehicle-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.vehicle-image {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    background: #f0f0f0;
+}
+
+.vehicle-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vehicle-type-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+
+.status-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-badge.available {
+    background: #4caf50;
+    color: white;
+}
+
+.status-badge.rented {
+    background: #ff9800;
+    color: white;
+}
+
+.vehicle-info {
+    padding: 1.5rem;
+}
+
+.vehicle-info h3 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+    font-size: 1.3rem;
+}
+
+.vehicle-year {
+    color: #666;
+    margin: 0 0 1rem 0;
+}
+
+.vehicle-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.vehicle-specs span {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.vehicle-price {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.price-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.price-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2196f3;
+}
+
+.vehicle-actions {
+    margin-top: 1rem;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 8px;
+}
+
+.no-results p {
+    font-size: 1.2rem;
+    color: #666;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+
+{% block title %}All Rentals - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 Rental Records</h1>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <form method="GET" action="{{ url_for('staff.all_rentals') }}" class="filter-form">
+        <div class="filter-group">
+            <label for="filter_by">Filter By:</label>
+            <select name="filter_by" id="filter_by" onchange="toggleFilterInput()">
+                <option value="">All Rentals</option>
+                <option value="user">User ID</option>
+                <option value="vehicle">Vehicle ID</option>
+            </select>
+        </div>
+
+        <div class="filter-group" id="filterInputGroup" style="display: none;">
+            <label for="filter_id">Enter ID:</label>
+            <input type="text" name="filter_id" id="filter_id"
+                   placeholder="Enter User ID or Vehicle ID">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Apply Filter</button>
+            <a href="{{ url_for('staff.all_rentals') }}" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- Current Filter Display -->
+<div class="current-filter">
+    <h3>{{ filter_label }}</h3>
+    <p>Total Records: <strong>{{ rentals|length }}</strong></p>
+</div>
+
+<!-- Rentals Table -->
+{% if rentals %}
+<div class="table-container">
+    <table class="rentals-table">
+        <thead>
+            <tr>
+                <th>Vehicle</th>
+                <th>Vehicle ID</th>
+                <th>Renter</th>
+                <th>User ID</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Duration</th>
+                <th>Cost</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in rentals %}
+            {% set vehicle = item.vehicle %}
+            {% set rental = item.rental %}
+            {% set status = item.get('status', 'unknown') %}
+            <tr>
+                <td>
+                    <div class="vehicle-cell">
+                        <img src="{{ url_for('static', filename='images/vehicles/' + vehicle.get_vehicle_id() + '.jpg') }}"
+                             alt="{{ vehicle.get_make() }}"
+                             onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/vehicles/default.jpg') }}'">
+                        <div>
+                            <strong>{{ vehicle.get_make() }} {{ vehicle.get_model() }}</strong>
+                            <small>{{ vehicle.__class__.__name__ }} | {{ vehicle.get_year() }}</small>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ vehicle.get_vehicle_id() }}</td>
+                <td>{{ rental.get_renter().get_name() }}</td>
+                <td>{{ rental.get_renter().get_user_id() }}</td>
+                <td>{{ rental.get_rental_period().get_start_date() }}</td>
+                <td>{{ rental.get_rental_period().get_end_date() }}</td>
+                <td>{{ rental.get_rental_period().get_duration() }} days</td>
+                <td class="cost-cell">${{ "%.2f"|format(rental.get_rental_cost()) }}</td>
+                <td>
+                    {% if status == 'active' %}
+                    <span class="badge badge-warning">Active</span>
+                    {% else %}
+                    <span class="badge badge-success">Completed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Summary Statistics -->
+<div class="summary-section">
+    <div class="summary-card">
+        <div class="summary-icon">📊</div>
+        <div class="summary-content">
+            <h4>Total Rentals</h4>
+            <p class="summary-value">{{ rentals|length }}</p>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon">🟢</div>
+        <div class="summary-content">
+            <h4>Active Rentals</h4>
+            <p class="summary-value">
+                {{ rentals|selectattr('status', 'equalto', 'active')|list|length }}
+            </p>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon">✅</div>
+        <div class="summary-content">
+            <h4>Completed Rentals</h4>
+            <p class="summary-value">
+                {{ rentals|selectattr('status', 'equalto', 'completed')|list|length }}
+            </p>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon">💰</div>
+        <div class="summary-content">
+            <h4>Total Revenue</h4>
+            <p class="summary-value">
+                {% set total_revenue = namespace(value=0) %}
+                {% for item in rentals %}
+                    {% set total_revenue.value = total_revenue.value + item.rental.get_rental_cost() %}
+                {% endfor %}
+                ${{ "%.2f"|format(total_revenue.value) }}
+            </p>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="empty-state">
+    <p>📭 No rental records found.</p>
+    {% if filter_label != "All Rentals" %}
+    <a href="{{ url_for('staff.all_rentals') }}" class="btn btn-primary">View All Rentals</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<style>
+.filter-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-group label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.filter-group select,
+.filter-group input {
+    padding: 0.6rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.current-filter {
+    background: #f5f5f5;
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+.current-filter h3 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+}
+
+.current-filter p {
+    margin: 0;
+    color: #666;
+}
+
+.table-container {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.rentals-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rentals-table thead {
+    background: #f5f5f5;
+}
+
+.rentals-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #ddd;
+}
+
+.rentals-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #eee;
+}
+
+.rentals-table tr:last-child td {
+    border-bottom: none;
+}
+
+.rentals-table tr:hover {
+    background: #f9f9f9;
+}
+
+.vehicle-cell {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.vehicle-cell img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.vehicle-cell small {
+    display: block;
+    color: #999;
+    font-size: 0.85rem;
+}
+
+.cost-cell {
+    font-weight: 600;
+    color: #2196f3;
+}
+
+.badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #4caf50;
+    color: white;
+}
+
+.badge-warning {
+    background: #ff9800;
+    color: white;
+}
+
+.summary-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.summary-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.summary-icon {
+    font-size: 2.5rem;
+}
+
+.summary-content h4 {
+    margin: 0 0 0.5rem 0;
+    color: #666;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.summary-value {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.empty-state {
+    background: white;
+    padding: 3rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.empty-state p {
+    font-size: 1.2rem;
+    color: #666;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+    .filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .rentals-table {
+        min-width: 1000px;
+    }
+}
+</style>
+
+<script>
+function toggleFilterInput() {
+    const filterBy = document.getElementById('filter_by').value;
+    const filterInputGroup = document.getElementById('filterInputGroup');
+    const filterIdInput = document.getElementById('filter_id');
+
+    if (filterBy) {
+        filterInputGroup.style.display = 'flex';
+        filterIdInput.required = true;
+
+        if (filterBy === 'user') {
+            filterIdInput.placeholder = 'Enter User ID';
+        } else if (filterBy === 'vehicle') {
+            filterIdInput.placeholder = 'Enter Vehicle ID';
+        }
+    } else {
+        filterInputGroup.style.display = 'none';
+        filterIdInput.required = false;
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    toggleFilterInput();
+});
+</script>
+{% endblock %}

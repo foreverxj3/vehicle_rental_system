@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>👥 User Management</h1>
+    <a href="{{ url_for('staff.add_user') }}" class="btn btn-primary">+ Add New User</a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-cards">
+    <div class="stat-card">
+        <div class="stat-icon">👔</div>
+        <div class="stat-content">
+            <h3>{{ staff_users|length }}</h3>
+            <p>Staff Users</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🏢</div>
+        <div class="stat-content">
+            <h3>{{ corporate_users|length }}</h3>
+            <p>Corporate Users</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👤</div>
+        <div class="stat-content">
+            <h3>{{ individual_users|length }}</h3>
+            <p>Individual Users</p>
+        </div>
+    </div>
+</div>
+
+<!-- Staff Users Section -->
+<section class="user-section">
+    <h2>👔 Staff Users</h2>
+    {% if staff_users %}
+    <div class="table-container">
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in staff_users %}
+                <tr>
+                    <td><strong>{{ user.get_user_id() }}</strong></td>
+                    <td>{{ user.get_name() }}</td>
+                    <td>{{ user.get_contact() }}</td>
+                    <td>
+                        {% if user.is_active() %}
+                        <span class="badge badge-success">Active</span>
+                        {% else %}
+                        <span class="badge badge-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('staff.all_rentals', filter_by='user', filter_id=user.get_user_id()) }}"
+                           class="btn btn-link btn-small">View Rentals</a>
+                        {% if user.get_user_id() != session.user_id %}
+                        <form method="POST"
+                              action="{{ url_for('staff.remove_user', user_id=user.get_user_id()) }}"
+                              style="display: inline;"
+                              onsubmit="return confirm('Are you sure you want to remove this user?');">
+                            <button type="submit" class="btn btn-danger btn-small">Remove</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-message">No staff users found.</p>
+    {% endif %}
+</section>
+
+<!-- Corporate Users Section -->
+<section class="user-section">
+    <h2>🏢 Corporate Users</h2>
+    {% if corporate_users %}
+    <div class="table-container">
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Company Name</th>
+                    <th>Contact</th>
+                    <th>Registration #</th>
+                    <th>Business Type</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in corporate_users %}
+                <tr>
+                    <td><strong>{{ user.get_user_id() }}</strong></td>
+                    <td>{{ user.get_name() }}</td>
+                    <td>{{ user.get_contact() }}</td>
+                    <td>{{ user.get_company_registration() }}</td>
+                    <td>{{ user.get_business_type() }}</td>
+                    <td>
+                        {% if user.is_active() %}
+                        <span class="badge badge-success">Active</span>
+                        {% else %}
+                        <span class="badge badge-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('staff.all_rentals', filter_by='user', filter_id=user.get_user_id()) }}"
+                           class="btn btn-link btn-small">View Rentals</a>
+                        <form method="POST"
+                              action="{{ url_for('staff.remove_user', user_id=user.get_user_id()) }}"
+                              style="display: inline;"
+                              onsubmit="return confirm('Are you sure you want to remove this user?');">
+                            <button type="submit" class="btn btn-danger btn-small">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-message">No corporate users found.</p>
+    {% endif %}
+</section>
+
+<!-- Individual Users Section -->
+<section class="user-section">
+    <h2>👤 Individual Users</h2>
+    {% if individual_users %}
+    <div class="table-container">
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>License #</th>
+                    <th>Date of Birth</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in individual_users %}
+                <tr>
+                    <td><strong>{{ user.get_user_id() }}</strong></td>
+                    <td>{{ user.get_name() }}</td>
+                    <td>{{ user.get_contact() }}</td>
+                    <td>{{ user.get_license_number() }}</td>
+                    <td>{{ user.get_date_of_birth() }}</td>
+                    <td>
+                        {% if user.is_active() %}
+                        <span class="badge badge-success">Active</span>
+                        {% else %}
+                        <span class="badge badge-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('staff.all_rentals', filter_by='user', filter_id=user.get_user_id()) }}"
+                           class="btn btn-link btn-small">View Rentals</a>
+                        <form method="POST"
+                              action="{{ url_for('staff.remove_user', user_id=user.get_user_id()) }}"
+                              style="display: inline;"
+                              onsubmit="return confirm('Are you sure you want to remove this user?');">
+                            <button type="submit" class="btn btn-danger btn-small">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-message">No individual users found.</p>
+    {% endif %}
+</section>
+
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+}
+
+.stat-content h3 {
+    margin: 0;
+    font-size: 2rem;
+    color: #2196f3;
+}
+
+.stat-content p {
+    margin: 0.5rem 0 0 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.user-section {
+    margin-bottom: 3rem;
+}
+
+.user-section h2 {
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+.table-container {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.user-table thead {
+    background: #f5f5f5;
+}
+
+.user-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #ddd;
+}
+
+.user-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #eee;
+}
+
+.user-table tr:last-child td {
+    border-bottom: none;
+}
+
+.user-table tr:hover {
+    background: #f9f9f9;
+}
+
+.badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #4caf50;
+    color: white;
+}
+
+.badge-danger {
+    background: #f44336;
+    color: white;
+}
+
+.btn-link {
+    background: none;
+    border: none;
+    color: #2196f3;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+}
+
+.btn-small {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+.btn-danger {
+    background: #f44336;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #d32f2f;
+}
+
+.empty-message {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    text-align: center;
+    color: #666;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .user-table {
+        min-width: 800px;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,476 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vehicle.get_make() }} {{ vehicle.get_model() }} - Vehicle Rental System{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{{ url_for('user.vehicles') }}">← Back to Vehicles</a>
+</div>
+
+<div class="vehicle-detail-container">
+    <!-- Vehicle Image and Basic Info -->
+    <div class="detail-left">
+        <div class="detail-image">
+            <img src="{{ url_for('static', filename='images/vehicles/' + vehicle.get_vehicle_id() + '.jpg') }}"
+                 alt="{{ vehicle.get_make() }} {{ vehicle.get_model() }}"
+                 onerror="this.src='{{ url_for('static', filename='images/vehicles/default.jpg') }}'">
+        </div>
+
+        <div class="detail-specs">
+            <h3>Specifications</h3>
+            <table class="specs-table">
+                <tr>
+                    <td>Vehicle Type:</td>
+                    <td><strong>{{ vehicle.__class__.__name__ }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Make:</td>
+                    <td><strong>{{ vehicle.get_make() }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Model:</td>
+                    <td><strong>{{ vehicle.get_model() }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Year:</td>
+                    <td><strong>{{ vehicle.get_year() }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Status:</td>
+                    <td>
+                        {% if vehicle.is_currently_rented() %}
+                        <span class="badge badge-warning">Currently Rented</span>
+                        {% else %}
+                        <span class="badge badge-success">Available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% if vehicle.__class__.__name__ == 'Car' %}
+                <tr>
+                    <td>Number of Doors:</td>
+                    <td><strong>{{ vehicle.get_num_doors() }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Fuel Type:</td>
+                    <td><strong>{{ vehicle.get_fuel_type() }}</strong></td>
+                </tr>
+                {% elif vehicle.__class__.__name__ == 'Motorbike' %}
+                <tr>
+                    <td>Engine Size:</td>
+                    <td><strong>{{ vehicle.get_engine_size() }}cc</strong></td>
+                </tr>
+                <tr>
+                    <td>Bike Type:</td>
+                    <td><strong>{{ vehicle.get_bike_type() }}</strong></td>
+                </tr>
+                {% elif vehicle.__class__.__name__ == 'Truck' %}
+                <tr>
+                    <td>Load Capacity:</td>
+                    <td><strong>{{ vehicle.get_load_capacity() }}kg</strong></td>
+                </tr>
+                <tr>
+                    <td>Truck Type:</td>
+                    <td><strong>{{ vehicle.get_truck_type() }}</strong></td>
+                </tr>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+
+    <!-- Rental Form and Pricing -->
+    <div class="detail-right">
+        <div class="pricing-card">
+            <h2>{{ vehicle.get_make() }} {{ vehicle.get_model() }}</h2>
+            <div class="price-display">
+                <span class="price">${{ "%.2f"|format(vehicle.get_daily_rate()) }}</span>
+                <span class="price-unit">/ day</span>
+            </div>
+
+            {% if user.get_role() == 'corporate' %}
+            <div class="discount-info">
+                <span class="discount-badge">🎉 Corporate Discount: 15% OFF</span>
+            </div>
+            {% elif user.get_role() == 'individual' %}
+            <div class="discount-info">
+                <span class="discount-badge">🎉 Rent 7+ days: Get 10% OFF</span>
+            </div>
+            {% endif %}
+
+            {% if not vehicle.is_currently_rented() %}
+            <form method="POST" action="{{ url_for('user.rent_vehicle', vehicle_id=vehicle.get_vehicle_id()) }}"
+                  class="rental-form" id="rentalForm">
+                <div class="form-group">
+                    <label for="start_date">Start Date:</label>
+                    <input type="date" name="start_date" id="start_date"
+                           required min="{{ today }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="end_date">End Date:</label>
+                    <input type="date" name="end_date" id="end_date"
+                           required min="{{ today }}">
+                </div>
+
+                <div class="rental-summary" id="rentalSummary" style="display:none;">
+                    <div class="summary-row">
+                        <span>Rental Days:</span>
+                        <span id="days">0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Base Cost:</span>
+                        <span id="baseCost">$0.00</span>
+                    </div>
+                    {% if user.get_role() == 'corporate' %}
+                    <div class="summary-row discount">
+                        <span>Corporate Discount (15%):</span>
+                        <span id="discount">-$0.00</span>
+                    </div>
+                    {% elif user.get_role() == 'individual' %}
+                    <div class="summary-row discount" id="discountRow" style="display:none;">
+                        <span>Discount (10%):</span>
+                        <span id="discount">-$0.00</span>
+                    </div>
+                    {% endif %}
+                    <div class="summary-row total">
+                        <span>Total Cost:</span>
+                        <span id="totalCost">$0.00</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">
+                    🚗 Rent This Vehicle
+                </button>
+            </form>
+            {% else %}
+            <div class="not-available">
+                <p>⚠️ This vehicle is currently rented.</p>
+                <p>Please check back later or browse other vehicles.</p>
+                <a href="{{ url_for('user.vehicles') }}" class="btn btn-secondary">Browse Other Vehicles</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Rental History -->
+        {% if rental_history %}
+        <div class="rental-history-card">
+            <h3>Rental History</h3>
+            <div class="history-list">
+                {% for rental in rental_history[-5:] %}
+                <div class="history-item">
+                    <span class="history-date">
+                        {{ rental.get_rental_period().get_start_date() }} to
+                        {{ rental.get_rental_period().get_end_date() }}
+                    </span>
+                    <span class="history-status">
+                        {% if rental in vehicle.get_current_rentals() %}
+                        <span class="badge badge-warning">Active</span>
+                        {% else %}
+                        <span class="badge badge-success">Completed</span>
+                        {% endif %}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.breadcrumb {
+    margin-bottom: 2rem;
+}
+
+.breadcrumb a {
+    color: #2196f3;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.vehicle-detail-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.detail-left, .detail-right {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.detail-image {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.detail-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.detail-specs {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.detail-specs h3 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+.specs-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.specs-table tr {
+    border-bottom: 1px solid #eee;
+}
+
+.specs-table td {
+    padding: 0.8rem 0;
+}
+
+.specs-table td:first-child {
+    color: #666;
+    width: 40%;
+}
+
+.pricing-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.pricing-card h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.price-display {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 1rem;
+}
+
+.price {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2196f3;
+}
+
+.price-unit {
+    font-size: 1.2rem;
+    color: #666;
+    margin-left: 0.5rem;
+}
+
+.discount-info {
+    background: #e8f5e9;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+}
+
+.discount-badge {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.rental-form {
+    margin-top: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.rental-summary {
+    background: #f5f5f5;
+    padding: 1rem;
+    border-radius: 4px;
+    margin: 1.5rem 0;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+}
+
+.summary-row.discount {
+    color: #4caf50;
+}
+
+.summary-row.total {
+    border-top: 2px solid #ddd;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.btn-large {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.1rem;
+}
+
+.not-available {
+    background: #fff3cd;
+    padding: 1.5rem;
+    border-radius: 4px;
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.not-available p {
+    margin: 0.5rem 0;
+    color: #856404;
+}
+
+.rental-history-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.rental-history-card h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem;
+    background: #f5f5f5;
+    border-radius: 4px;
+}
+
+.history-date {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #4caf50;
+    color: white;
+}
+
+.badge-warning {
+    background: #ff9800;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .vehicle-detail-container {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    const rentalSummary = document.getElementById('rentalSummary');
+    const dailyRate = {{ vehicle.get_daily_rate() }};
+    const userRole = '{{ user.get_role() }}';
+
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    startDateInput.min = today;
+    endDateInput.min = today;
+
+    function calculateRental() {
+        const startDate = new Date(startDateInput.value);
+        const endDate = new Date(endDateInput.value);
+
+        if (!startDateInput.value || !endDateInput.value) {
+            rentalSummary.style.display = 'none';
+            return;
+        }
+
+        if (endDate < startDate) {
+            alert('End date must be after start date');
+            endDateInput.value = '';
+            return;
+        }
+
+        const days = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+        const baseCost = days * dailyRate;
+        let discount = 0;
+
+        if (userRole === 'corporate') {
+            discount = baseCost * 0.15;
+        } else if (userRole === 'individual' && days >= 7) {
+            discount = baseCost * 0.10;
+            document.getElementById('discountRow').style.display = 'flex';
+        } else if (userRole === 'individual') {
+            document.getElementById('discountRow').style.display = 'none';
+        }
+
+        const totalCost = baseCost - discount;
+
+        document.getElementById('days').textContent = days;
+        document.getElementById('baseCost').textContent = '$' + baseCost.toFixed(2);
+        if (document.getElementById('discount')) {
+            document.getElementById('discount').textContent = '-$' + discount.toFixed(2);
+        }
+        document.getElementById('totalCost').textContent = '$' + totalCost.toFixed(2);
+
+        rentalSummary.style.display = 'block';
+    }
+
+    startDateInput.addEventListener('change', calculateRental);
+    endDateInput.addEventListener('change', calculateRental);
+
+    // Update end date minimum when start date changes
+    startDateInput.addEventListener('change', function() {
+        endDateInput.min = this.value;
+    });
+});
+</script>
+{% endblock %}

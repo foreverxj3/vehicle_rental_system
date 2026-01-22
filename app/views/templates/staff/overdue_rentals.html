@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Overdue Rentals - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>⚠️ Overdue Rentals Management</h1>
+    <p>Track and manage late returns</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-cards">
+    <div class="stat-card alert">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-content">
+            <h3>Total Overdue</h3>
+            <p class="stat-number">{{ stats.total_overdue }}</p>
+        </div>
+    </div>
+
+    <div class="stat-card danger">
+        <div class="stat-icon">💰</div>
+        <div class="stat-content">
+            <h3>Total Penalties</h3>
+            <p class="stat-number">${{ "%.2f"|format(stats.total_penalties) }}</p>
+        </div>
+    </div>
+
+    <div class="stat-card warning">
+        <div class="stat-icon">👥</div>
+        <div class="stat-content">
+            <h3>Users Affected</h3>
+            <p class="stat-number">{{ stats.users_with_overdue|length }}</p>
+        </div>
+    </div>
+
+    {% if stats.most_overdue %}
+    <div class="stat-card critical">
+        <div class="stat-icon">🔴</div>
+        <div class="stat-content">
+            <h3>Most Overdue</h3>
+            <p class="stat-number">{{ stats.most_overdue.days_overdue }} days</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Overdue Rentals List -->
+{% if overdue_rentals %}
+<section class="overdue-section">
+    <h2>📋 Overdue Rentals</h2>
+
+    <div class="table-container">
+        <table class="overdue-table">
+            <thead>
+                <tr>
+                    <th>Severity</th>
+                    <th>Vehicle</th>
+                    <th>Renter</th>
+                    <th>End Date</th>
+                    <th>Days Overdue</th>
+                    <th>Penalty</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rental in overdue_rentals %}
+                <tr class="overdue-row">
+                    <td>
+                        {% if rental.days_overdue > 7 %}
+                        <span class="severity-badge critical">🔴 Critical</span>
+                        {% elif rental.days_overdue > 3 %}
+                        <span class="severity-badge warning">🟡 Warning</span>
+                        {% else %}
+                        <span class="severity-badge moderate">🟠 Overdue</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ rental.vehicle.get_make() }} {{ rental.vehicle.get_model() }}</strong>
+                        <br><small>{{ rental.vehicle.get_vehicle_id() }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ rental.renter.get_name() }}</strong>
+                        <br><small>{{ rental.renter.get_user_id() }}</small>
+                    </td>
+                    <td><span class="end-date">{{ rental.end_date }}</span></td>
+                    <td><span class="days-badge">{{ rental.days_overdue }} days</span></td>
+                    <td class="penalty-cell"><strong>${{ "%.2f"|format(rental.penalty) }}</strong></td>
+                    <td>
+                        <button onclick="alert('Contact: {{ rental.renter.get_contact() }}')"
+                                class="btn btn-small btn-warning">📧 Contact</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<div class="empty-state success">
+    <h3>✅ No Overdue Rentals!</h3>
+    <p>All vehicles have been returned on time.</p>
+</div>
+{% endif %}
+
+<style>
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    gap: 1rem;
+}
+
+.stat-icon { font-size: 2.5rem; }
+
+.stat-content h3 {
+    margin: 0 0 0.5rem 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.stat-number {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.overdue-table {
+    width: 100%;
+    background: white;
+}
+
+.overdue-table th {
+    padding: 1rem;
+    background: #f5f5f5;
+    text-align: left;
+}
+
+.overdue-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #eee;
+}
+
+.severity-badge {
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.severity-badge.critical { background: #f44336; color: white; }
+.severity-badge.warning { background: #ffc107; color: #333; }
+.severity-badge.moderate { background: #ff9800; color: white; }
+
+.end-date { color: #f44336; font-weight: 600; }
+.days-badge {
+    background: #f44336;
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+}
+
+.penalty-cell { color: #f44336; }
+</style>
+
+{% endblock %}

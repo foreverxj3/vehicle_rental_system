@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Vehicle Rental System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block body %}
+    {% if session.user_id %}
+    <!-- Navigation bar for logged-in users -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <a href="{% if session.role == 'staff' %}{{ url_for('staff.dashboard') }}{% else %}{{ url_for('user.dashboard') }}{% endif %}">
+                🚗 Vehicle Rental System
+            </a>
+        </div>
+        <div class="navbar-nav">
+            {% if session.role == 'staff' %}
+                <a href="{{ url_for('staff.dashboard') }}" class="nav-link">Dashboard</a>
+                <a href="{{ url_for('staff.manage_vehicles') }}" class="nav-link">Vehicles</a>
+                <a href="{{ url_for('staff.manage_users') }}" class="nav-link">Users</a>
+                <a href="{{ url_for('staff.all_rentals') }}" class="nav-link">Rentals</a>
+                <a href="{{ url_for('staff.analytics') }}" class="nav-link">Analytics</a>
+                <a href="{{ url_for('staff.overdue_rentals') }}" class="nav-link">Overdue</a>
+            {% else %}
+                <a href="{{ url_for('user.dashboard') }}" class="nav-link">Dashboard</a>
+                <a href="{{ url_for('user.vehicles') }}" class="nav-link">Browse Vehicles</a>
+                <a href="{{ url_for('user.rental_history') }}" class="nav-link">My Rentals</a>
+            {% endif %}
+            <span class="nav-link">Welcome, {{ session.name }}</span>
+            <a href="{{ url_for('auth.logout') }}" class="nav-link">Logout</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                        <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main content -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Vehicle Rental System. All rights reserved.</p>
+    </footer>
+    {% endblock %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

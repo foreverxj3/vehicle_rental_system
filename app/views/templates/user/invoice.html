@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice - {{ invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="invoice-container">
+    <div class="invoice-header-section">
+        <div class="no-print">
+            <a href="{{ url_for('user.rental_history') }}" class="btn btn-secondary">â† Back to Rentals</a>
+            <button onclick="window.print()" class="btn btn-primary">ðŸ–¨ï¸ Print Invoice</button>
+        </div>
+    </div>
+
+    <div class="invoice-document">
+        <!-- Invoice Header -->
+        <div class="invoice-header">
+            <div class="company-info">
+                <h1>ðŸš— Vehicle Rental System</h1>
+                <p>123 Rental Street, Rolleston</p>
+                <p>Canterbury, New Zealand</p>
+                <p>Phone: +64 3 123 4567</p>
+                <p>Email: info@vehiclerental.nz</p>
+            </div>
+            <div class="invoice-title">
+                <h2>RENTAL INVOICE</h2>
+                <p class="invoice-number">Invoice #: {{ invoice_number }}</p>
+                <p class="invoice-date">Date: {{ now().strftime('%d-%m-%Y %H:%M') }}</p>
+            </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div class="customer-info">
+            <h3>Bill To:</h3>
+            <p><strong>{{ user.get_name() }}</strong></p>
+            <p>Customer ID: {{ user.get_user_id() }}</p>
+            <p>Contact: {{ user.get_contact() }}</p>
+            <p>Account Type: {{ user.get_role().title() }}</p>
+
+            {% if user.get_role() == 'corporate' %}
+            <p>Company Reg: {{ user.get_company_registration() }}</p>
+            {% elif user.get_role() == 'individual' %}
+            <p>License: {{ user.get_license_number() }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Vehicle Information -->
+        <div class="vehicle-info">
+            <h3>Vehicle Details:</h3>
+            <table class="info-table">
+                <tr>
+                    <td><strong>Vehicle:</strong></td>
+                    <td>{{ vehicle.get_make() }} {{ vehicle.get_model() }} ({{ vehicle.get_year() }})</td>
+                </tr>
+                <tr>
+                    <td><strong>Vehicle ID:</strong></td>
+                    <td>{{ vehicle.get_vehicle_id() }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Type:</strong></td>
+                    <td>{{ vehicle.__class__.__name__ }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Daily Rate:</strong></td>
+                    <td>${{ "%.2f"|format(vehicle.get_daily_rate()) }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Rental Period -->
+        <div class="rental-info">
+            <h3>Rental Period:</h3>
+            <table class="info-table">
+                <tr>
+                    <td><strong>Start Date:</strong></td>
+                    <td>{{ period.get_start_date() }}</td>
+                </tr>
+                <tr>
+                    <td><strong>End Date:</strong></td>
+                    <td>{{ period.get_end_date() }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Duration:</strong></td>
+                    <td>{{ days }} day(s)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Cost Breakdown -->
+        <div class="cost-breakdown">
+            <h3>Cost Breakdown:</h3>
+            <table class="breakdown-table">
+                <tr>
+                    <td>Base Rental Cost ({{ days }} days × ${{ "%.2f"|format(vehicle.get_daily_rate()) }})</td>
+                    <td class="amount">${{ "%.2f"|format(base_cost) }}</td>
+                </tr>
+
+                {% if vehicle_adjustment != 0 %}
+                <tr class="adjustment-row">
+                    <td>{{ vehicle_adjustment_label }}</td>
+                    <td class="amount {% if vehicle_adjustment < 0 %}discount{% else %}premium{% endif %}">
+                        {% if vehicle_adjustment < 0 %}-{% else %}+{% endif %}${{ "%.2f"|format(abs(vehicle_adjustment)) }}
+                    </td>
+                </tr>
+                {% endif %}
+
+                {% if discount_amount > 0 %}
+                <tr class="discount-row">
+                    <td>{{ user.get_role().title() }} Discount ({{ discount_percentage }}%)</td>
+                    <td class="amount discount">-${{ "%.2f"|format(discount_amount) }}</td>
+                </tr>
+                {% endif %}
+
+                <tr class="total-row">
+                    <td><strong>TOTAL AMOUNT</strong></td>
+                    <td class="amount total"><strong>${{ "%.2f"|format(total_cost) }}</strong></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Payment Information -->
+        <div class="payment-info">
+            <h3>Payment Information:</h3>
+            <p>Status: <span class="payment-status">PAID</span></p>
+            <p>Payment Method: Charged to Account</p>
+            <p>Payment Date: {{ now().strftime('%d-%m-%Y') }}</p>
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class="terms">
+            <h3>Terms & Conditions:</h3>
+            <ul>
+                <li>Vehicle must be returned in the same condition as received.</li>
+                <li>Fuel tank must be at the same level as at pickup.</li>
+                <li>Late returns may incur additional charges at the daily rate.</li>
+                <li>Damage to the vehicle will be charged as per the rental agreement.</li>
+                <li>This invoice is generated electronically and is valid without signature.</li>
+            </ul>
+        </div>
+
+        <!-- Footer -->
+        <div class="invoice-footer">
+            <p>Thank you for choosing Vehicle Rental System!</p>
+            <p>For inquiries, please contact us at info@vehiclerental.nz</p>
+            <hr>
+            <p class="small-print">This is a computer-generated invoice. No signature required.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Screen styles */
+.invoice-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.invoice-header-section {
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+}
+
+.invoice-document {
+    background: white;
+    padding: 3rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 8px;
+}
+
+.invoice-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 3px solid #2196f3;
+}
+
+.company-info h1 {
+    color: #2196f3;
+    margin: 0 0 1rem 0;
+}
+
+.company-info p {
+    margin: 0.3rem 0;
+    color: #666;
+}
+
+.invoice-title {
+    text-align: right;
+}
+
+.invoice-title h2 {
+    color: #333;
+    margin: 0 0 1rem 0;
+}
+
+.invoice-number {
+    font-weight: bold;
+    color: #2196f3;
+    margin: 0.5rem 0;
+}
+
+.invoice-date {
+    color: #666;
+    margin: 0.5rem 0;
+}
+
+.customer-info, .vehicle-info, .rental-info {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.customer-info h3, .vehicle-info h3, .rental-info h3, .cost-breakdown h3, .payment-info h3, .terms h3 {
+    color: #333;
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+}
+
+.customer-info p, .vehicle-info p, .rental-info p {
+    margin: 0.5rem 0;
+    color: #555;
+}
+
+.info-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.info-table tr {
+    border-bottom: 1px solid #eee;
+}
+
+.info-table td {
+    padding: 0.5rem 0;
+}
+
+.info-table td:first-child {
+    color: #666;
+    width: 40%;
+}
+
+.cost-breakdown {
+    margin: 2rem 0;
+}
+
+.breakdown-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.breakdown-table tr {
+    border-bottom: 1px solid #eee;
+}
+
+.breakdown-table td {
+    padding: 1rem 0;
+}
+
+.breakdown-table .amount {
+    text-align: right;
+    font-weight: 600;
+}
+
+.adjustment-row {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.discount-row {
+    color: #4caf50;
+    font-size: 0.95rem;
+}
+
+.discount {
+    color: #4caf50 !important;
+}
+
+.premium {
+    color: #f44336 !important;
+}
+
+.total-row {
+    border-top: 3px solid #333 !important;
+    border-bottom: 3px double #333 !important;
+}
+
+.total-row td {
+    padding: 1.5rem 0 !important;
+    font-size: 1.3rem;
+}
+
+.total {
+    color: #2196f3 !important;
+}
+
+.payment-info {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: #e8f5e9;
+    border-radius: 4px;
+}
+
+.payment-status {
+    color: #4caf50;
+    font-weight: bold;
+    padding: 0.3rem 0.8rem;
+    background: white;
+    border-radius: 4px;
+}
+
+.terms {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: #f5f5f5;
+    border-radius: 4px;
+}
+
+.terms ul {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.terms li {
+    margin: 0.5rem 0;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.invoice-footer {
+    text-align: center;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 2px solid #eee;
+}
+
+.invoice-footer p {
+    margin: 0.5rem 0;
+    color: #666;
+}
+
+.invoice-footer hr {
+    margin: 1.5rem 0;
+    border: none;
+    border-top: 1px solid #ddd;
+}
+
+.small-print {
+    font-size: 0.85rem;
+    color: #999;
+}
+
+/* Print styles */
+@media print {
+    body {
+        background: white;
+    }
+
+    .navbar, .footer, .no-print {
+        display: none !important;
+    }
+
+    .invoice-container {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+    }
+
+    .invoice-document {
+        box-shadow: none;
+        border-radius: 0;
+        padding: 1rem;
+    }
+
+    .invoice-header {
+        border-bottom: 2px solid #000;
+    }
+
+    .total-row {
+        border-top: 2px solid #000 !important;
+        border-bottom: 2px solid #000 !important;
+    }
+
+    @page {
+        margin: 1cm;
+    }
+}
+</style>
+
+<script>
+// Helper function to get current datetime
+function now() {
+    return new Date();
+}
+</script>
+
+{% endblock %}

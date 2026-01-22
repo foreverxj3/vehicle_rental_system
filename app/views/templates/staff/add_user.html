@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Add New User - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{{ url_for('staff.manage_users') }}">← Back to User Management</a>
+</div>
+
+<div class="page-header">
+    <h1>➕ Add New User</h1>
+</div>
+
+<div class="form-container">
+    <form method="POST" action="{{ url_for('staff.add_user') }}" id="addUserForm">
+        <!-- User Type Selection -->
+        <div class="form-section">
+            <h3>User Type</h3>
+            <div class="radio-group">
+                <label class="radio-card">
+                    <input type="radio" name="user_type" value="individual" checked>
+                    <div class="radio-content">
+                        <span class="radio-icon">👤</span>
+                        <strong>Individual User</strong>
+                        <small>Personal rental account</small>
+                    </div>
+                </label>
+
+                <label class="radio-card">
+                    <input type="radio" name="user_type" value="corporate">
+                    <div class="radio-content">
+                        <span class="radio-icon">🏢</span>
+                        <strong>Corporate User</strong>
+                        <small>Business rental account</small>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- Common Fields -->
+        <div class="form-section">
+            <h3>Basic Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="user_id">User ID: <span class="required">*</span></label>
+                    <input type="text" name="user_id" id="user_id" required
+                           placeholder="e.g., C001 or I001">
+                    <small>Must be unique</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password: <span class="required">*</span></label>
+                    <input type="password" name="password" id="password" required
+                           placeholder="Enter password">
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Full Name/Company Name: <span class="required">*</span></label>
+                    <input type="text" name="name" id="name" required
+                           placeholder="Enter full name or company name">
+                </div>
+
+                <div class="form-group">
+                    <label for="contact">Contact: <span class="required">*</span></label>
+                    <input type="text" name="contact" id="contact" required
+                           placeholder="Email or phone number">
+                </div>
+            </div>
+        </div>
+
+        <!-- Individual User Specific Fields -->
+        <div class="form-section" id="individualFields">
+            <h3>Individual User Details</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="license_number">Driver's License Number: <span class="required">*</span></label>
+                    <input type="text" name="license_number" id="license_number"
+                           placeholder="e.g., DL123456">
+                </div>
+
+                <div class="form-group">
+                    <label for="date_of_birth">Date of Birth: <span class="required">*</span></label>
+                    <input type="date" name="date_of_birth" id="date_of_birth"
+                           max="{{ today }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- Corporate User Specific Fields -->
+        <div class="form-section" id="corporateFields" style="display: none;">
+            <h3>Corporate User Details</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="company_registration">Company Registration Number: <span class="required">*</span></label>
+                    <input type="text" name="company_registration" id="company_registration"
+                           placeholder="e.g., REG123456">
+                </div>
+
+                <div class="form-group">
+                    <label for="business_type">Business Type: <span class="required">*</span></label>
+                    <select name="business_type" id="business_type">
+                        <option value="">Select business type</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Retail">Retail</option>
+                        <option value="Manufacturing">Manufacturing</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add User</button>
+            <a href="{{ url_for('staff.manage_users') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.breadcrumb {
+    margin-bottom: 2rem;
+}
+
+.breadcrumb a {
+    color: #2196f3;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.form-container {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.form-section {
+    margin-bottom: 2.5rem;
+}
+
+.form-section h3 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    color: #333;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.radio-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.radio-card {
+    position: relative;
+    cursor: pointer;
+}
+
+.radio-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+}
+
+.radio-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.radio-card input[type="radio"]:checked + .radio-content {
+    border-color: #2196f3;
+    background: #e3f2fd;
+}
+
+.radio-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.radio-content strong {
+    margin-bottom: 0.3rem;
+    color: #333;
+}
+
+.radio-content small {
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.required {
+    color: #f44336;
+}
+
+.form-group input,
+.form-group select {
+    padding: 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #2196f3;
+}
+
+.form-group small {
+    margin-top: 0.3rem;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid #f0f0f0;
+}
+
+@media (max-width: 768px) {
+    .radio-group,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const userTypeRadios = document.querySelectorAll('input[name="user_type"]');
+    const individualFields = document.getElementById('individualFields');
+    const corporateFields = document.getElementById('corporateFields');
+
+    const licenseInput = document.getElementById('license_number');
+    const dobInput = document.getElementById('date_of_birth');
+    const companyRegInput = document.getElementById('company_registration');
+    const businessTypeInput = document.getElementById('business_type');
+
+    // Set today's date as max for date of birth
+    const today = new Date().toISOString().split('T')[0];
+    dobInput.max = today;
+
+    function toggleFields() {
+        const selectedType = document.querySelector('input[name="user_type"]:checked').value;
+
+        if (selectedType === 'individual') {
+            individualFields.style.display = 'block';
+            corporateFields.style.display = 'none';
+
+            // Set required fields
+            licenseInput.required = true;
+            dobInput.required = true;
+            companyRegInput.required = false;
+            businessTypeInput.required = false;
+        } else {
+            individualFields.style.display = 'none';
+            corporateFields.style.display = 'block';
+
+            // Set required fields
+            licenseInput.required = false;
+            dobInput.required = false;
+            companyRegInput.required = true;
+            businessTypeInput.required = true;
+        }
+    }
+
+    // Initialize
+    toggleFields();
+
+    // Add event listeners
+    userTypeRadios.forEach(radio => {
+        radio.addEventListener('change', toggleFields);
+    });
+
+    // Form validation
+    document.getElementById('addUserForm').addEventListener('submit', function(e) {
+        const userId = document.getElementById('user_id').value.trim();
+        if (!userId) {
+            e.preventDefault();
+            alert('Please enter a User ID');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Dashboard - Vehicle Rental System{% endblock %}
+
+{% block content %}
+<div class="staff-dashboard">
+    <h1>Staff Dashboard</h1>
+    <p class="subtitle">System Overview and Management</p>
+
+    <!-- System Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🚗</div>
+            <div class="stat-content">
+                <h3>Total Vehicles</h3>
+                <p class="stat-number">{{ stats.total_vehicles }}</p>
+                <p class="stat-detail">
+                    {{ stats.available_vehicles }} available | 
+                    {{ stats.rented_vehicles }} rented
+                </p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h3>Total Users</h3>
+                <p class="stat-number">{{ stats.total_users }}</p>
+                <p class="stat-detail">
+                    {{ stats.user_types.individual|default(0) }} individual | 
+                    {{ stats.user_types.corporate|default(0) }} corporate
+                </p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+                <h3>Total Revenue</h3>
+                <p class="stat-number">${{ "%.2f"|format(revenue.total_revenue) }}</p>
+                <p class="stat-detail">
+                    Completed: ${{ "%.2f"|format(revenue.completed_revenue) }}
+                </p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <h3>Active Rentals</h3>
+                <p class="stat-number">{{ stats.rented_vehicles }}</p>
+                <p class="stat-detail">
+                    Revenue: ${{ "%.2f"|format(revenue.active_revenue) }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="actions-grid">
+            <a href="{{ url_for('staff.add_vehicle') }}" class="action-card">
+                <span class="action-icon">➕🚗</span>
+                <h3>Add Vehicle</h3>
+                <p>Add new vehicle to inventory</p>
+            </a>
+            <a href="{{ url_for('staff.add_user') }}" class="action-card">
+                <span class="action-icon">➕👤</span>
+                <h3>Add User</h3>
+                <p>Register new user account</p>
+            </a>
+            <a href="{{ url_for('staff.manage_vehicles') }}" class="action-card">
+                <span class="action-icon">📋</span>
+                <h3>Manage Vehicles</h3>
+                <p>View and edit vehicle fleet</p>
+            </a>
+            <a href="{{ url_for('staff.all_rentals') }}" class="action-card">
+                <span class="action-icon">📜</span>
+                <h3>View Rentals</h3>
+                <p>Browse all rental records</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Most Rented Vehicles -->
+    <div class="section">
+        <h2>Most Rented Vehicles</h2>
+        {% if most_rented %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Vehicle</th>
+                    <th>Type</th>
+                    <th>Daily Rate</th>
+                    <th>Total Rentals</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vehicle, count in most_rented %}
+                <tr>
+                    <td>{{ vehicle.get_make() }} {{ vehicle.get_model() }} ({{ vehicle.get_vehicle_id() }})</td>
+                    <td>{{ vehicle.__class__.__name__ }}</td>
+                    <td>${{ "%.2f"|format(vehicle.get_daily_rate()) }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="no-data">No rental history yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Vehicle Type Distribution -->
+    <div class="section">
+        <h2>Vehicle Fleet Distribution</h2>
+        <div class="distribution-grid">
+            {% for vehicle_type, count in stats.vehicle_types.items() %}
+            <div class="distribution-item">
+                <span class="type-name">{{ vehicle_type }}</span>
+                <span class="type-count">{{ count }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
